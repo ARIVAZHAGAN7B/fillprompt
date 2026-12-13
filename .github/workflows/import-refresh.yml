@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
 
 concurrency:
@@ -25,11 +26,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Fetch sources and rebuild catalogs
+      - name: Check licenses, report holds, and rebuild catalogs
         env:
-          # Lifts the unauthenticated GitHub API limit while listing community skills.
+          # Used for the license preflight, hold issues, and GitHub source API limits.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run import:fresh
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: npm run import:refresh
       - name: Verify MCP catalog JSON
         run: npm run mcp:verify
       - name: Tests

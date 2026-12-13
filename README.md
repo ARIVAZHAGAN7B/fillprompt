@@ -102,7 +102,9 @@ The site runs at http://localhost:4321. The prompt data is already in `src/data/
 | `npm run build` | Build the static site into `dist/` |
 | `npm run preview` | Serve the built site locally |
 | `npm run import` | Rebuild `src/data/*.json` from the files cached in `sources/` |
-| `npm run import:fresh` | Download every source again, then import |
+| `npm run import:fresh` | Run the guarded refresh: check licenses, report holds, download sources, and retain last-good rows for held sources |
+| `npm run import:refresh` | Same guarded weekly refresh as `npm run import:fresh` |
+| `npm run license:check` | Compare the imported prompt repositories' detected SPDX licenses with `scripts/license-manifest.json`; does not refresh data |
 | `npm run templates` | Rebuild `src/data/templates.json` (website templates) from Hugo Themes, Start Bootstrap, HTML5 UP and GitHub topics; needs a GitHub token (`GITHUB_TOKEN` or `gh auth login`) |
 | `npm run tools` | Rebuild `src/data/mcp-servers.json` and `src/data/plugins.json` from awesome-mcp-servers and the official Claude Code plugin marketplace; needs a GitHub token |
 | `npm run claude-config` | Rebuild `src/data/claude-config.json` (Claude Code hooks, settings, agents and commands) from davila7/claude-code-templates; needs a GitHub token |
@@ -119,7 +121,7 @@ The site runs at http://localhost:4321. The prompt data is already in `src/data/
 
 **Deploying.** Cloudflare Workers Builds is connected to this repository: every push to `main` runs `npm run cf:build` and `npx wrangler deploy`, and shows up as the "Workers Builds: fillprompt" check on the commit. So a merged pull request is live a minute or two later. Builds do not apply D1 migrations, so a pull request that adds one needs `npm run cf:migrate` before it is merged.
 
-Scheduled GitHub Actions: **CI** on every push, **Media freshness** (weekly sample URL check + MCP smoke), and **Import refresh** (weekly `import:fresh` that opens a PR when catalogs change). For Import refresh PRs, enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
+Scheduled GitHub Actions: **CI** on every push, **Media freshness** (weekly sample URL check + MCP smoke), and **Import refresh** (weekly license preflight, idempotent issue reporting for held sources, then a refresh PR when catalogs change). Changed or unknown prompt-source licenses retain their last-good prompt rows while verified sources refresh. For Import refresh PRs, enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
 
 ## Project layout
 
@@ -145,6 +147,7 @@ vercel.json           Redirects and response headers (cloudflare/build.mjs turns
 ## Content sources
 
 Defined in `scripts/import.mjs` (`SOURCES`) and listed on the site's Credits page.
+The weekly `npm run import:refresh` preflights the prompt-repository subset recorded in `scripts/license-manifest.json`. Changed or unknown sources get an idempotent hold issue and keep their last-good prompt rows while verified sources refresh. The standalone `npm run license:check` uses GitHub's Licensee-backed license endpoint, exact SPDX expression parsing, and explicitly scoped license-file or README evidence where a repository has multiple or unrecognized licenses; it does not search arbitrary text for license names. A detected mismatch or an unknown result exits non-zero. The standalone check only reads license evidence and does not download prompts or change `src/data/`.
 
 | Collection | License | Used for |
 |---|---|---|
