@@ -57,6 +57,8 @@ if (bare === '/') {
       logo: `${SITE}/apple-touch-icon.png`,
       description: ui.en.siteDesc,
       sameAs: ['https://github.com/haritel97/fillprompt', 'https://ko-fi.com/mwrazzuwan'],
+      // The family fillprompt.com belongs to; myislebox.com describes it under this same @id
+      parentOrganization: { '@type': 'Organization', '@id': 'https://myislebox.com/#organization', name: 'MYISLEBOX', url: 'https://myislebox.com/' },
     },
   );
 }
