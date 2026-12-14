@@ -40,6 +40,8 @@ test('the site headers, build files kept a year, search indexes a day, robots.tx
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff', path);
     assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN', path);
     assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin', path);
+    // The policy is for pages; the API answers with data
+    if (!path.startsWith('/api/')) assert.match(res.headers.get('content-security-policy'), /^default-src 'self';.*frame-ancestors 'self'/, path);
   }
   const html = await (await get('/')).text();
   const asset = html.match(/(\/_astro\/[^"]+\.(?:css|js))"/)?.[1];
