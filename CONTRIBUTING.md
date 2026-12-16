@@ -42,7 +42,7 @@ npm test
 npm run build
 ```
 
-Both must pass; GitHub Actions runs them again on every pull request. `npm test` checks the data and calls every MCP tool, so add a test when you add or change a tool. If you changed the importer, run `npm run import:fresh` and include the regenerated files in `src/data/`.
+Both must pass; GitHub Actions runs them again on every pull request, along with the browser tests (`npm run test:e2e`, Playwright in Chromium against the built site; run `npx playwright install chromium` once). Run those too when you change a page script, such as search, the fill-in fields or a copy button. `npm test` checks the data and calls every MCP tool, so add a test when you add or change a tool. If you changed the importer, run `npm run import:fresh` and include the regenerated files in `src/data/`.
 
 ## Adding a source collection
 

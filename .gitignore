@@ -13,3 +13,7 @@ sources/
 .DS_Store
 Thumbs.db
 .wrangler/
+
+# Playwright
+/test-results/
+/playwright-report/

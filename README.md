@@ -111,6 +111,7 @@ The site runs at http://localhost:4321. The prompt data is already in `src/data/
 | `npm run media:check` | HEAD-check a sample of image and video preview URLs |
 | `npm run brand` | Regenerate the share image, touch icon and the Ko-fi profile and cover images |
 | `npm test` | Data checks and MCP server tests |
+| `npm run test:e2e` | Browser tests with Playwright (search, fill-in fields, copy buttons, the small-screen menu, the 404 page) against the built site: run `npm run build` first, and once `npx playwright install chromium` |
 | `npm run stats:mcp` | MCP usage for the last 30 days |
 | `npm run cf:build` | Build the site and the Worker's files for Cloudflare |
 | `npm run cf:preview` | Serve that build locally with `wrangler dev` |
@@ -120,7 +121,7 @@ The site runs at http://localhost:4321. The prompt data is already in `src/data/
 
 **Deploying.** Cloudflare Workers Builds is connected to this repository: every push to `main` runs `npm run cf:build` and `npx wrangler deploy`, and shows up as the "Workers Builds: fillprompt" check on the commit. So a merged pull request is live a minute or two later. Builds do not apply D1 migrations, so a pull request that adds one needs `npm run cf:migrate` before it is merged.
 
-Scheduled GitHub Actions: **CI** on every push, **Media freshness** (weekly sample URL check + MCP smoke), and **Import refresh** (weekly `npm run catalogs` and `import:fresh`, then a PR when anything changed, with entries added and removed per catalog and any catalog that was not refreshed). For Import refresh PRs, enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
+Scheduled GitHub Actions: **CI** on every push (tests, the build, and the Playwright browser tests in Chromium), **Media freshness** (weekly sample URL check + MCP smoke), and **Import refresh** (weekly `npm run catalogs` and `import:fresh`, then a PR when anything changed, with entries added and removed per catalog and any catalog that was not refreshed). For Import refresh PRs, enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
 
 ## Project layout
 
