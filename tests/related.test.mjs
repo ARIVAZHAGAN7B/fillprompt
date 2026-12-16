@@ -42,3 +42,39 @@ test('relatedTexts prefers same type then model', () => {
   assert.equal(got[0], 'b');
   assert.ok(got.includes('d') || got.includes('c'));
 });
+
+test('relatedTexts ranks shared rare words, then topic and type, and leaves out near copies', () => {
+  const p = (slug, title, extra = {}) => ({ slug, title, desc: '', model: 'Any model', type: 'text', forDevs: false, source: 's1', ...extra });
+  const current = p('a', 'Kubernetes cluster troubleshooting');
+  const pool = [
+    current,
+    p('copy', 'Kubernetes Cluster Troubleshooting #2'), // same collection, near copy: left out
+    p('k8s', 'Kubernetes deployment helper'),
+    p('both', 'Troubleshooting a Kubernetes cluster upgrade', { source: 's2' }),
+    p('cake', 'Birthday cake recipe'),
+    p('other', 'Kubernetes cluster troubleshooting', { source: 's3' }), // same title as a pick already: left out after the first
+    p('kube2', 'Kubernetes notes'),
+    ...Array.from({ length: 3 }, (_, i) => p(`f${i}`, `Filler ${i} gardening`)),
+  ];
+  const got = relatedTexts(current, pool, 3).map((x) => x.slug);
+  assert.equal(got[0], 'both', 'shares the most words');
+  assert.ok(!got.includes('copy'), 'near copy from the same collection');
+  assert.ok(!got.includes('cake'));
+  assert.equal(new Set(got).size, got.length);
+});
+
+test('relatedTexts on the real text prompts: sensible matches for known prompts, fast enough for the build', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { topicOf } = await import('../src/lib/text-topics.mjs');
+  const texts = JSON.parse(readFileSync('src/data/text-prompts.json', 'utf8'));
+  const topics = new Map(texts.map((t) => [t.slug, topicOf(t)]));
+  const top = (t) => topics.get(t.slug);
+  const t0 = Date.now();
+  for (const t of texts) assert.ok(relatedTexts(t, texts, 6, top).length === 6, `${t.slug}: six related`);
+  assert.ok(Date.now() - t0 < 15_000, `took ${Date.now() - t0} ms`);
+  const titlesFor = (pick) => relatedTexts(texts.find(pick), texts, 6, top).map((x) => x.title.toLowerCase());
+  assert.ok(titlesFor((t) => t.title === 'Cover Letter').some((x) => x.includes('cover letter')));
+  assert.ok(titlesFor((t) => t.title === 'Linux Terminal').some((x) => x.includes('terminal')));
+  assert.ok(titlesFor((t) => /^SQL Pro agent/.test(t.title)).some((x) => /sql|database|postgres/.test(x)));
+  assert.ok(titlesFor((t) => t.title === 'Travel Guide').some((x) => x.includes('travel')));
+});

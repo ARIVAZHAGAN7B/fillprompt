@@ -92,7 +92,7 @@ export const textModelPaths = (paginate: any) =>
 export const textPromptPaths = () =>
   texts.map((t) => ({
     params: { slug: t.slug },
-    props: { t, more: relatedTexts(t, texts), inPacks: packsFor('text', t.slug) },
+    props: { t, more: relatedTexts(t, texts, 6, textTopicOf), inPacks: packsFor('text', t.slug) },
   }));
 
 export const sourceListPaths = (paginate: any) =>
