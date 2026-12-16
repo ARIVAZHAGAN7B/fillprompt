@@ -122,3 +122,57 @@ export function toolRows({ mcpServers, plugins, claudeConfig, communitySkills })
   }
   return rows;
 }
+
+// The site search's tool index (/search/x.json): small enough to download whole (under 300 KB), so it
+// keeps a short description and leaves out each page path, which toolSearchPath() rebuilds from the
+// name, category and list page. A slug that does not follow from the name is kept in the row.
+//   { cats: [[kindCode, categorySlug, categoryLabel]…], rows: [[name, kindCode, catIndex, desc, by, page, slug]…] }
+// Trailing empty fields are dropped from each row.
+export const TOOL_CODES = { mcp: 'm', plugin: 'p', hook: 'h', setting: 's', agent: 'a', command: 'c', skill: 'k' };
+
+/**
+ * The fillprompt page of one tool search row. Self-contained (no outside names), because the search page
+ * inlines its source for the browser.
+ */
+export function toolSearchPath(row, cats) {
+  const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const [name, code, cat, , by = '', page = 0, slug = ''] = row;
+  const catSlug = cats[cat][1];
+  const list = (base, def) => base + (page > 1 ? '/' + page : '') + '#' + (slug || def);
+  if (code === 'm') return list('/mcp-servers', slugify(by + '-' + name));
+  if (code === 'p') return list('/plugins', slugify(name));
+  if (code === 'a') return list('/agents', catSlug + '--' + slugify(name));
+  if (code === 'c') return list('/commands', catSlug + '--' + slugify(name));
+  if (code === 'h') return '/hooks/' + catSlug + '/' + (slug || slugify(name));
+  if (code === 's') return '/settings/' + catSlug + '/' + (slug || slugify(name));
+  return '/skills#skill-' + slugify(by + '-' + name);
+}
+
+const shortDesc = (s, n) => {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length <= n ? t : t.slice(0, n - 1).trimEnd() + '…';
+};
+
+export function toolSearchIndex(rows, descChars = 60) {
+  const cats = [];
+  const catAt = new Map();
+  const out = rows.map((x) => {
+    const code = TOOL_CODES[x.kind];
+    const key = code + ':' + x.category;
+    if (!catAt.has(key)) {
+      catAt.set(key, cats.length);
+      cats.push([code, x.category, x.categoryLabel]);
+    }
+    // MCP servers and skills show their author; the list page number comes from the path.
+    const by = x.kind === 'mcp' || x.kind === 'skill' ? x.by : '';
+    const page = Number(x.path.match(/^\/[a-z-]+\/(\d+)#/)?.[1] || 0);
+    const row = [x.name, code, catAt.get(key), shortDesc(x.desc, descChars), by, page, ''];
+    if (toolSearchPath(row, cats) !== x.path) {
+      row[6] = x.kind === 'hook' || x.kind === 'setting' ? x.path.split('/').pop() : x.path.split('#')[1];
+      if (toolSearchPath(row, cats) !== x.path) throw new Error(`tool search path for ${x.kind} ${x.slug}`);
+    }
+    while (row.length > 4 && !row[row.length - 1]) row.pop();
+    return row;
+  });
+  return { cats, rows: out };
+}

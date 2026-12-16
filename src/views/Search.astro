@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { ui, href, categoryLabels, type Lang } from '../i18n';
 import { images, videos, texts, sources } from '../lib/data';
 import { ALIAS } from '../lib/synonyms.mjs';
+import { toolSearchPath } from '../lib/tool-index.mjs';
 
 interface Props {
   lang: Lang;
@@ -29,7 +30,12 @@ const cfg = {
   none: s.none,
   suggest: s.suggest,
   hintSource: s.hintSource,
+  toolKinds: s.toolKinds,
+  toolBase: href(lang, ''),
+  showAll: s.showAll,
 };
+// The tool index leaves out page paths; this rebuilds them in the browser (see src/lib/tool-index.mjs).
+const toolPathJs = `window.fpToolPath = ${toolSearchPath.toString()};`;
 ---
 
 <Base lang={lang} title={s.title} description={s.metaDesc(promptTotal)} noindex>
@@ -41,6 +47,14 @@ const cfg = {
     <p id="status" class="mt-6 font-mono text-sm text-muted">{s.loading}</p>
     <div id="suggest" class="mt-4 flex flex-wrap gap-2"></div>
 
+    <section id="sec-x" class="hidden pt-6">
+      <div class="sec">
+        <span id="n-x" class="label"></span>
+        <h2>{s.tools}</h2>
+      </div>
+      <div id="res-x" class="mt-2 grid sm:grid-cols-2 sm:gap-x-10"></div>
+      <button id="more-x" type="button" class="btn-line mt-4 hidden text-sm"></button>
+    </section>
     <section id="sec-i" class="hidden pt-6">
       <div class="sec">
         <span id="n-i" class="label"></span>
@@ -65,15 +79,20 @@ const cfg = {
   </div>
 </Base>
 
+<script is:inline set:html={toolPathJs} />
 <script is:inline define:vars={{ cfg }}>
   (async () => {
     const $ = (id) => document.getElementById(id);
     const input = $('q');
     const MAX = 48;
     // One file per kind, fetched in parallel; each section fills in as its file arrives.
-    const idx = { i: [], v: [], t: [] };
+    const idx = { i: [], v: [], t: [], x: [] };
+    let toolCats = [];
+    // Tools come first but short: the best few, then a button for the rest.
+    const TOOLS_FIRST = 8;
+    let toolsOpen = false;
     let ready = false;
-    let pending = 3;
+    let pending = 4;
     const loadingText = $('status').textContent;
     const suggest = $('suggest');
     const el = (tag, cls, text) => {
@@ -146,6 +165,18 @@ const cfg = {
       if (meta) a.append(el('span', 'label', meta));
       return a;
     };
+    const toolCard = (r) => {
+      const [name, code, cat, desc, by] = r;
+      const a = el('a', 'row flex min-w-0 flex-col items-start gap-1 px-1 !py-3');
+      a.href = cfg.toolBase + window.fpToolPath(r, toolCats);
+      const title = el('span', 'min-w-0 max-w-full truncate font-semibold');
+      if (by && code === 'm') title.append(el('span', 'text-muted', by + '/'));
+      title.append(name);
+      a.append(title);
+      a.append(el('span', 'label', [cfg.toolKinds[code], toolCats[cat][2]].filter(Boolean).join(' · ')));
+      if (desc) a.append(el('span', 'line-clamp-1 text-sm text-muted', desc));
+      return a;
+    };
     const wordHit = (s, w) => s.includes(w) || (cfg.alias[w] || []).some((a) => s.includes(a));
     const parseQuery = (q) => {
       const sources = [];
@@ -175,6 +206,21 @@ const cfg = {
       (r[0] + ' ' + r[2] + ' ' + (r[4] || '') + ' ' + (r[6] || '') + ' ' + sourceLabel(r[6])).toLowerCase();
     const hayT = (r) =>
       (r[0] + ' ' + (r[2] || '') + ' ' + (r[3] || '') + ' ' + (r[4] || '') + ' ' + (r[5] || '') + ' ' + sourceLabel(r[4])).toLowerCase();
+    const hayX = (r) =>
+      (r[0] + ' ' + (r[4] || '') + ' ' + cfg.toolKinds[r[1]] + ' ' + toolCats[r[2]][1] + ' ' + toolCats[r[2]][2] + ' ' + (r[3] || '')).toLowerCase();
+    // Tools whose name has the words rank above those that only mention them.
+    const toolRank = (r, words) => {
+      const name = (r[0] + ' ' + (r[4] || '')).toLowerCase();
+      return words.reduce((n, w) => n + (wordHit(name, w) ? 2 : 0), 0) + (words.length && words.every((w) => wordHit(name, w)) ? 3 : 0);
+    };
+    const findTools = (words, sources) =>
+      sources.length
+        ? []
+        : idx.x
+            .filter((r) => matchRow(hayX(r), '', words, []))
+            .map((r, i) => [toolRank(r, words), i, r])
+            .sort((a, b) => b[0] - a[0] || a[1] - b[1])
+            .map(([, , r]) => r);
     const matchRow = (hay, source, words, sources) => {
       if (sources.length && !sources.includes(String(source || '').toLowerCase())) return false;
       return !words.length || words.every((w) => wordHit(hay, w));
@@ -189,13 +235,15 @@ const cfg = {
         $('sec-i').classList.add('hidden');
         $('sec-v').classList.add('hidden');
         $('sec-t').classList.add('hidden');
+        $('sec-x').classList.add('hidden');
         suggest.replaceChildren();
         return;
       }
       const im = idx.i.filter((r) => matchRow(hayI(r), r[6], words, sources));
       const vd = idx.v.filter((r) => matchRow(hayV(r), r[6], words, sources));
       const tx = idx.t.filter((r) => matchRow(hayT(r), r[4], words, sources));
-      const total = im.length + vd.length + tx.length;
+      const tl = findTools(words, sources);
+      const total = im.length + vd.length + tx.length + tl.length;
       // Until every file is in, an empty result may only mean "not loaded yet".
       $('status').textContent = total ? '' : pending ? loadingText : cfg.none + ' "' + input.value.trim() + '".';
       suggest.replaceChildren();
@@ -212,7 +260,8 @@ const cfg = {
           const shorterTotal =
             idx.i.filter((r) => matchRow(hayI(r), r[6], words.slice(0, -1), sources)).length +
             idx.v.filter((r) => matchRow(hayV(r), r[6], words.slice(0, -1), sources)).length +
-            idx.t.filter((r) => matchRow(hayT(r), r[4], words.slice(0, -1), sources)).length;
+            idx.t.filter((r) => matchRow(hayT(r), r[4], words.slice(0, -1), sources)).length +
+            findTools(words.slice(0, -1), sources).length;
           if (shorterTotal > 0) {
             chips.push({ text: shorter, score: 3 });
             seen.add(shorter);
@@ -298,25 +347,40 @@ const cfg = {
       show('i', im, imageCard);
       show('v', vd, videoCard);
       show('t', tx, textCard);
+      const shown = toolsOpen ? MAX : TOOLS_FIRST;
+      $('sec-x').classList.toggle('hidden', !tl.length);
+      $('n-x').textContent = tl.length > MAX ? `${MAX} / ${tl.length}` : String(tl.length);
+      $('res-x').replaceChildren(...tl.slice(0, shown).map(toolCard));
+      const more = $('more-x');
+      more.classList.toggle('hidden', tl.length <= shown);
+      more.textContent = cfg.showAll + ' (' + Math.min(tl.length, MAX) + ')';
     };
+    $('more-x').addEventListener('click', () => {
+      toolsOpen = true;
+      run();
+    });
     input.value = new URLSearchParams(location.search).get('q') || '';
     let timer;
     input.addEventListener('input', () => {
+      toolsOpen = false;
       clearTimeout(timer);
       timer = setTimeout(run, 150);
     });
     let failed = 0;
-    for (const kind of ['i', 'v', 't']) {
+    for (const kind of ['i', 'v', 't', 'x']) {
       fetch('/search/' + kind + '.json')
         .then((r) => r.json())
-        .then((rows) => {
-          idx[kind] = rows;
+        .then((data) => {
+          if (kind === 'x') {
+            toolCats = data.cats;
+            idx.x = data.rows;
+          } else idx[kind] = data;
           ready = true;
         })
         .catch(() => failed++)
         .finally(() => {
           pending--;
-          if (failed === 3) $('status').textContent = cfg.loadFailed;
+          if (failed === 4) $('status').textContent = cfg.loadFailed;
           else run();
         });
     }

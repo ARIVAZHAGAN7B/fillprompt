@@ -615,7 +615,7 @@ const en = {
     label: 'Search',
     title: 'Search prompts',
     metaDesc: (total: number) => `Search ${n(total)} free AI image, video and text prompts.`,
-    hint: 'Most prompts are written in English, so English keywords return the most results. Tip: source:hodios or source:samux limits to one collection.',
+    hint: 'Most prompts are written in English, so English keywords return the most results. MCP servers, plugins, skills, hooks and settings show up too. Tip: source:hodios or source:samux limits to one collection.',
     hintSource: 'source:',
     loading: 'Loading index…',
     loadFailed: 'The search index failed to load. Try reloading the page.',
@@ -625,6 +625,17 @@ const en = {
     images: 'Image prompts',
     videos: 'Video prompts',
     text: 'Text prompts',
+    tools: 'MCP servers, plugins and Claude Code',
+    showAll: 'Show more',
+    toolKinds: {
+      m: 'MCP server',
+      p: 'Plugin',
+      h: 'Hook',
+      s: 'Setting',
+      a: 'Agent',
+      c: 'Command',
+      k: 'Skill',
+    } as Record<string, string>,
   },
 
   faq: {

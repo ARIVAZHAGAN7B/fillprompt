@@ -34,7 +34,7 @@ const tags = kind === 'hooks' ? [...(e.events ?? []), ...(e.matchers ?? []).map(
 >
   <div class="wrap max-w-4xl pt-10">
     <p class="label">
-      <a href={href(lang, base)} class="hover:text-ink">{k.title}</a> /
+      <a href={href(lang, base)} class="hover:text-ink">{k.title}</a> /{' '}
       <a href={href(lang, `${base}/category/${e.category}`)} class="hover:text-ink">{catLabel}</a>
     </p>
     <h1 class="display mt-3 text-3xl sm:text-5xl">{e.name}</h1>
