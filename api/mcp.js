@@ -2,7 +2,7 @@
 // fillprompt.com. Stateless Streamable HTTP at https://fillprompt.com/api/mcp, read-only, no sign-in.
 import { createMcpHandler } from 'mcp-handler';
 import { z } from 'zod';
-import { search, find, random, slots, credit, summary, filters, sourceIndex, KINDS, SITE } from './_catalog.js';
+import { search, find, random, slots, credit, summary, filters, sourceIndex, searchTools, toolFilters, KINDS, TOOL_KINDS, SITE } from './_catalog.js';
 import { recordUsage } from './_usage.js';
 import { PACK_DEFS } from '../src/lib/pack-build.mjs';
 
@@ -114,11 +114,39 @@ const mcp = createMcpHandler(
     );
 
     server.registerTool(
+      'search_tools',
+      {
+        title: 'Search tools',
+        description:
+          'Search the MCP servers, Claude Code plugins, hooks, settings, subagents and slash commands, and community agent skills that fillprompt.com lists, for questions like "is there a hook that blocks force pushes?" or "which MCP server works with Postgres?". Each result gives its install command, its fillprompt.com page and its source. Read a hook\'s or setting\'s page (it shows the scripts it installs) before suggesting it.',
+        inputSchema: z.object({
+          query: z.string().describe('What the tool should do or work with, in plain words, e.g. "force push", "postgres", "statusline".'),
+          kind: z
+            .enum(TOOL_KINDS)
+            .optional()
+            .describe('Only one kind: mcp (MCP servers), plugin (Claude Code plugins), hook, setting, agent (subagents), command (slash commands) or skill (agent skills).'),
+          category: z.string().optional().describe('Only one category, by slug or label, e.g. "security", "databases", "statusline". Pass an empty query to list a category.'),
+          limit: z.number().int().min(1).max(20).default(8).describe('How many results to return.'),
+        }),
+        annotations: readOnly,
+      },
+      async (args) =>
+        timed('search_tools', args.kind, async () => {
+          const { total, results } = await searchTools(args);
+          recordUsage('search_tools', args.kind, total === 0);
+          if (!total && args.category) {
+            return json({ total, results, categories: (await toolFilters())[args.kind || 'mcp']?.categories });
+          }
+          return json({ total, results });
+        }),
+    );
+
+    server.registerTool(
       'list_filters',
       {
         title: 'List filters',
         description:
-          'List image categories, text types, AI models, open-source collection keys (sources), and curated packs on fillprompt.com, with counts. Pass source/category/model values into search_prompts; open pack or source URLs for browsing.',
+          'List image categories, text types, AI models, open-source collection keys (sources), curated packs, and the kinds and categories of tools on fillprompt.com, with counts. Pass source/category/model values into search_prompts and tool kinds and categories into search_tools; open pack or source URLs for browsing.',
         inputSchema: z.object({}),
         annotations: readOnly,
       },
@@ -134,14 +162,15 @@ const mcp = createMcpHandler(
               blurb: p.blurb,
               url: `${SITE}/packs/${p.slug}`,
             })),
+            tools: await toolFilters(),
           });
         }),
     );
   },
   {
-    serverInfo: { name: 'fillprompt', version: '1.1.0', title: 'fillprompt.com prompts', websiteUrl: SITE },
+    serverInfo: { name: 'fillprompt', version: '1.2.0', title: 'fillprompt.com prompts', websiteUrl: SITE },
     instructions:
-      'fillprompt.com is a free library of AI prompts for images, video and text. Browse curated packs at https://fillprompt.com/packs and open-source collections at https://fillprompt.com/sources. Use list_filters for valid models, categories, packs and source keys; search_prompts (or random_prompt) to find candidates — narrow with type, model, category or source (e.g. hodios, samux); get_prompt for the full text and slots. Fill slots with the user\'s details, link the prompt page, and credit the author/collection.',
+      'fillprompt.com is a free library of AI prompts for images, video and text. Browse curated packs at https://fillprompt.com/packs and open-source collections at https://fillprompt.com/sources. Use list_filters for valid models, categories, packs and source keys; search_prompts (or random_prompt) to find candidates — narrow with type, model, category or source (e.g. hodios, samux); get_prompt for the full text and slots. For MCP servers, Claude Code plugins, hooks, settings, agents, commands and skills, use search_tools. Fill slots with the user\'s details, link the prompt page, and credit the author/collection.',
   },
 );
 

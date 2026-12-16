@@ -576,6 +576,7 @@ const en = {
       ['get_prompt', 'Returns the full prompt, its fill-in slots, sample images or video, and credit to its collection and original author.'],
       ['list_filters', 'Lists categories, AI models, collection keys (sources) and curated packs, with counts and browse URLs.'],
       ['random_prompt', 'Picks one prompt at random, with the same filters, for when you just want an idea.'],
+      ['search_tools', 'Searches the MCP servers, Claude Code plugins, hooks, settings, agents, commands and agent skills the site lists, with each one\'s install command and page.'],
     ] as [string, string][],
     clients: {
       claudeCode: 'Claude Code',

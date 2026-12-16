@@ -65,7 +65,7 @@ const crumbs: [string, string][] = cat ? [[m.title, '/plugins'], [label, `/plugi
         page.data.map((p) => {
           const co = pluginCompany(p);
           return (
-          <li class="flex flex-col gap-2 border-b border-line px-1 py-5">
+          <li id={p.slug} class="flex scroll-mt-24 flex-col gap-2 border-b border-line px-1 py-5">
             <div class="flex items-baseline justify-between gap-3">
               <h2 class="min-w-0 truncate font-mono text-[15px] font-bold">
                 <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" class="hover:underline">{p.name}</a>

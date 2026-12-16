@@ -76,7 +76,7 @@ const tagsOf = (e: ConfigEntry) =>
           const tags = tagsOf(e);
           const files = e.files ?? [];
           return (
-            <li id={e.slug} class="flex min-w-0 flex-col gap-2 border-b border-line px-1 py-5">
+            <li id={e.slug} class="flex min-w-0 scroll-mt-24 flex-col gap-2 border-b border-line px-1 py-5">
               <h2 class="min-w-0 truncate font-mono text-[15px] font-bold">
                 {hasPage ? (
                   <a href={href(lang, `${base}/${e.id}`)} class="hover:underline">{e.name}</a>

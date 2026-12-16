@@ -4,6 +4,9 @@ Notable changes to [fillprompt.com](https://fillprompt.com) and this repository.
 
 ## Unreleased
 
+- **MCP:** a `search_tools` tool finds the MCP servers, Claude Code plugins, hooks, settings, agents, commands and agent skills the site lists, with the install command and page of each (#60).
+- **Hooks and settings:** a page for each one, with the JSON it adds and the text of every script it installs, so you can read it before you install it (#59).
+
 - **More free sites:** MyBoard, the free whiteboard at [myislebox.com/myboard](https://myislebox.com/myboard/), in the top bar and the footer.
 - **Cursor rules:** 242 rules from [PatrickJS/awesome-cursorrules](https://github.com/PatrickJS/awesome-cursorrules) (CC0), one per stack or way of working (for example HTMX with Django, Cypress e2e testing, anti-overengineering). A stack the library rules also cover is marked "(stack)".
 - **ZeroLu:** 45 GPT Image 2 prompts from [awesome-gpt-image](https://github.com/ZeroLu/awesome-gpt-image) and 32 Seedance videos from [awesome-seedance](https://github.com/ZeroLu/awesome-seedance) and [awesome-seedance-2.5](https://github.com/ZeroLu/awesome-seedance-2.5) (MIT); prompts already listed from another collection are skipped.

@@ -25,6 +25,7 @@ function assetStore(assets, meta) {
   return {
     meta: () => meta,
     search: (kind) => read(`search-${kind}.json`),
+    tools: () => read('tools.json'),
     full: async (kind, slug) => {
       const key = `full-${kind}/${shard(slug)}.json`;
       let entry = shards.get(key);

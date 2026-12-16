@@ -33,6 +33,7 @@ function fileStore(dir = path.join(process.cwd(), 'src', 'data', 'mcp')) {
   return {
     meta: () => (metaCache ??= readGz('meta.json.gz')),
     search: async (kind) => readGz(`search-${kind}.json.gz`),
+    tools: async () => readGz('tools.json.gz'),
     full: async (kind, slug) => {
       const body = (fullCache[kind] ??= readGz(`full-${kind}.json.gz`))[slug];
       if (!body?.xl) return body;
@@ -43,11 +44,13 @@ function fileStore(dir = path.join(process.cwd(), 'src', 'data', 'mcp')) {
 
 let store = fileStore();
 const searchCache = Object.create(null);
+let toolCache;
 
-/** Read the catalog from somewhere else: { meta(), search(kind), full(kind, slug) }. */
+/** Read the catalog from somewhere else: { meta(), search(kind), full(kind, slug), tools() }. */
 export function useStore(next) {
   store = next;
   for (const k of Object.keys(searchCache)) delete searchCache[k];
+  toolCache = undefined;
 }
 
 function meta() {
@@ -241,4 +244,63 @@ export function sourceIndex() {
       };
     })
     .sort((a, b) => b.prompts - a.prompts);
+}
+
+/** What search_tools covers: MCP servers, Claude Code plugins, hooks, settings, agents, commands and skills. */
+export const TOOL_KINDS = ['mcp', 'plugin', 'hook', 'setting', 'agent', 'command', 'skill'];
+
+function toolList() {
+  if (!toolCache) {
+    toolCache = Promise.resolve(store.tools());
+    toolCache.catch(() => (toolCache = undefined));
+  }
+  return toolCache;
+}
+
+/** Ranked search over the tools: name hits weigh most, then category and author, then the description. */
+export async function searchTools({ query = '', kind, category, limit = 8 }) {
+  const items = await toolList();
+  const terms = [...new Set(words(query))];
+  const c = norm(category);
+  const scored = [];
+  for (const x of items) {
+    if (kind && x.kind !== kind) continue;
+    if (c && norm(x.category) !== c && norm(x.categoryLabel) !== c) continue;
+    let score = 0;
+    let hits = 0;
+    for (const w of terms) {
+      let s = 0;
+      for (const a of variants(w)) {
+        if (x.idx.title.includes(' ' + a)) s = Math.max(s, 6);
+        if (x.idx.tags.includes(' ' + a)) s = Math.max(s, 3);
+        if (x.idx.desc.includes(a)) s = Math.max(s, 2);
+      }
+      if (s) hits++;
+      score += s;
+    }
+    if (terms.length && hits < Math.ceil(terms.length / 2)) continue;
+    score += hits * 4;
+    if (terms.length && hits === terms.length) score += 4; // every word matched
+    // Stars only break ties between equally good matches.
+    scored.push([score + Math.log10(1 + (x.stars || 0)) / 10, x]);
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  return {
+    total: scored.length,
+    results: scored.slice(0, limit).map(([, x]) => {
+      const { idx, ...rest } = x;
+      return rest;
+    }),
+  };
+}
+
+/** Kinds and categories with counts, for search_tools' filters. */
+export async function toolFilters() {
+  const out = {};
+  for (const x of await toolList()) {
+    const k = (out[x.kind] ??= { total: 0, categories: {} });
+    k.total++;
+    if (x.category) k.categories[x.category] = (k.categories[x.category] || 0) + 1;
+  }
+  return out;
 }

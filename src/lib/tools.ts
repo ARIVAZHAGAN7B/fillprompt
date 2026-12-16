@@ -3,6 +3,7 @@
 import mcpRaw from '../data/mcp-servers.json';
 import pluginRaw from '../data/plugins.json';
 import configRaw from '../data/claude-config.json';
+import { TOOL_PAGE, PLUGIN_CATEGORY_LABELS as PLUGIN_LABELS } from './tool-index.mjs';
 
 export interface McpServer {
   slug: string;
@@ -37,7 +38,7 @@ export interface Plugin {
   license: string;
 }
 
-export const TOOL_PAGE = 60;
+export { TOOL_PAGE };
 
 export const mcpServers = mcpRaw.servers as McpServer[];
 export const mcpCategories = mcpRaw.categories.map((c) => ({ ...c, count: mcpServers.filter((s) => s.categories.includes(c.slug)).length }));
@@ -45,22 +46,7 @@ export const mcpCategoryLabel = (slug: string) => mcpCategories.find((c) => c.sl
 
 export const plugins = pluginRaw.plugins as Plugin[];
 export const PLUGIN_MARKETPLACE = pluginRaw.marketplace;
-export const PLUGIN_CATEGORY_LABELS: Record<string, string> = {
-  development: 'Development',
-  productivity: 'Productivity',
-  database: 'Databases',
-  monitoring: 'Monitoring',
-  security: 'Security',
-  design: 'Design',
-  deployment: 'Deployment',
-  automation: 'Automation',
-  learning: 'Learning',
-  testing: 'Testing',
-  location: 'Location',
-  math: 'Math',
-  migration: 'Migration',
-  other: 'Other',
-};
+export const PLUGIN_CATEGORY_LABELS: Record<string, string> = PLUGIN_LABELS;
 export const pluginCategories = Object.keys(PLUGIN_CATEGORY_LABELS)
   .map((slug) => ({ slug, label: PLUGIN_CATEGORY_LABELS[slug], count: plugins.filter((p) => p.category === slug).length }))
   .filter((c) => c.count);

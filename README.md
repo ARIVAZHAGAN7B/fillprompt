@@ -75,7 +75,7 @@ Or install the plugin, which adds the server plus a `fillprompt` skill:
 
 <img src=".github/assets/mcp.jpg" alt="The fillprompt MCP setup page" width="100%">
 
-Tools: `search_prompts`, `get_prompt` (full text, fill-in slots, samples and author credit) `list_filters` and `random_prompt` (one prompt at random, with the same filters as the search). Usage is counted per day, tool and prompt type only (no queries or client details) in Cloudflare D1; `npm run stats:mcp` prints the last 30 days. Setup for other clients: [fillprompt.com/mcp](https://fillprompt.com/mcp). The server lives in [`api/`](api) and the plugin in [`plugins/fillprompt`](plugins/fillprompt).
+Tools: `search_prompts`, `get_prompt` (full text, fill-in slots, samples and author credit), `list_filters`, `random_prompt` (one prompt at random, with the same filters as the search) and `search_tools` (the MCP servers, Claude Code plugins, hooks, settings, agents, commands and agent skills the site lists, with each one's install command and page; for example `{ "query": "force push", "kind": "hook" }`). Usage is counted per day, tool and prompt type only (no queries or client details) in Cloudflare D1; `npm run stats:mcp` prints the last 30 days. Setup for other clients: [fillprompt.com/mcp](https://fillprompt.com/mcp). The server lives in [`api/`](api) and the plugin in [`plugins/fillprompt`](plugins/fillprompt).
 
 ## Stack
 

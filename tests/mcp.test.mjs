@@ -1,4 +1,4 @@
-// Tests for the MCP server in api/mcp.js: speaks the protocol and the four tools return sound data.
+// Tests for the MCP server in api/mcp.js: speaks the protocol and the five tools return sound data.
 // Run with `npm test`. Usage recording is switched off so the tests send nothing anywhere.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,9 +43,9 @@ test('initialize names the server', async () => {
   assert.ok(r.capabilities.tools);
 });
 
-test('tools/list has the four read-only tools', async () => {
+test('tools/list has the five read-only tools', async () => {
   const { tools } = await rpc('tools/list');
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_prompt', 'list_filters', 'random_prompt', 'search_prompts']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_prompt', 'list_filters', 'random_prompt', 'search_prompts', 'search_tools']);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, `${t.name} is read-only`);
 });
 
@@ -202,4 +202,41 @@ test('CORS preflight is allowed', async () => {
   const res = await OPTIONS();
   assert.equal(res.status, 204);
   assert.equal(res.headers.get('access-control-allow-origin'), '*');
+});
+
+test('search_tools finds the hook that blocks force pushes, with its page and install command', async () => {
+  const r = (await call('search_tools', { query: 'force push', kind: 'hook' })).structuredContent;
+  assert.ok(r.total > 0);
+  const hit = r.results.find((x) => x.page === 'https://fillprompt.com/hooks/security/force-push-blocker');
+  assert.ok(hit, `force-push-blocker in ${JSON.stringify(r.results.map((x) => x.page))}`);
+  assert.equal(r.results[0], hit, 'it ranks first');
+  assert.equal(hit.kind, 'hook');
+  assert.equal(hit.install, 'npx claude-code-templates@latest --hook security/force-push-blocker');
+  assert.match(hit.source, /^https:\/\/github\.com\/davila7\/claude-code-templates\//);
+  for (const x of r.results) assert.equal(x.kind, 'hook');
+  assert.ok(!('idx' in hit), 'no search index in results');
+});
+
+test('search_tools finds MCP servers, plugins, settings and skills, and filters by category', async () => {
+  const pg = (await call('search_tools', { query: 'postgres', kind: 'mcp', limit: 5 })).structuredContent;
+  assert.ok(pg.results.length > 0);
+  for (const x of pg.results) {
+    assert.equal(x.kind, 'mcp');
+    assert.match(x.page, /^https:\/\/fillprompt\.com\/mcp-servers(\/\d+)?#[a-z0-9-]+$/);
+  }
+  assert.match(JSON.stringify(pg.results[0]).toLowerCase(), /postgres/);
+
+  const status = (await call('search_tools', { query: 'statusline', kind: 'setting', limit: 3 })).structuredContent;
+  assert.ok(status.results.length > 0);
+  for (const x of status.results) assert.match(x.page, /^https:\/\/fillprompt\.com\/settings\/statusline\//);
+
+  const anyKind = (await call('search_tools', { query: 'supabase', limit: 20 })).structuredContent;
+  assert.ok(new Set(anyKind.results.map((x) => x.kind)).size > 1, 'supabase matches more than one kind');
+
+  const sec = (await call('search_tools', { query: '', kind: 'hook', category: 'security', limit: 20 })).structuredContent;
+  assert.ok(sec.total > 5);
+  for (const x of sec.results) assert.equal(x.category, 'security');
+
+  const lf = (await call('list_filters', {})).structuredContent;
+  assert.ok(lf.tools.hook.total > 40 && lf.tools.mcp.total > 500 && lf.tools.skill.total > 100);
 });
