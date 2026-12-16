@@ -1,0 +1,9 @@
+---
+// One hooks entry: the page body lives in src/views/ConfigEntry.astro.
+import View from '../../../views/ConfigEntry.astro';
+import { configEntryPaths } from '../../../lib/tools';
+
+export const getStaticPaths = configEntryPaths('hooks');
+---
+
+<View lang="en" kind="hooks" entry={Astro.props.entry} more={Astro.props.more} />

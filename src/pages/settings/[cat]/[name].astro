@@ -1,0 +1,9 @@
+---
+// One settings entry: the page body lives in src/views/ConfigEntry.astro.
+import View from '../../../views/ConfigEntry.astro';
+import { configEntryPaths } from '../../../lib/tools';
+
+export const getStaticPaths = configEntryPaths('settings');
+---
+
+<View lang="en" kind="settings" entry={Astro.props.entry} more={Astro.props.more} />

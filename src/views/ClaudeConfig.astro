@@ -7,7 +7,7 @@ import CatalogTabs from '../components/CatalogTabs.astro';
 import Pagination from '../components/Pagination.astro';
 import CopyCommand from '../components/CopyCommand.astro';
 import { fmt } from '../lib/data';
-import { claudeConfig, configCategoryLabel, CONFIG_SOURCE, CONFIG_TREE, type ConfigEntry, type ConfigKind } from '../lib/tools';
+import { claudeConfig, configCategoryLabel, PAGED_CONFIG_KINDS, CONFIG_SOURCE, CONFIG_TREE, type ConfigEntry, type ConfigKind } from '../lib/tools';
 import { ui, href, type Lang } from '../i18n';
 
 interface Props {
@@ -26,6 +26,8 @@ const label = cat ? configCategoryLabel(kind, cat) : '';
 const suffix = page.currentPage > 1 ? `, ${t.page(page.currentPage)}` : '';
 const title = (cat ? k.catMetaTitle(label) : k.metaTitle) + suffix;
 const description = cat ? k.catMetaDesc(page.total, label) : k.metaDesc(entries.length);
+// Hooks and settings have their own page (with their scripts); agents and commands link to the source.
+const hasPage = (PAGED_CONFIG_KINDS as ConfigKind[]).includes(kind);
 const crumbs: [string, string][] = cat ? [[k.title, base], [label, `${base}/category/${cat}`]] : [[k.title, base]];
 const tagsOf = (e: ConfigEntry) =>
   kind === 'hooks'
@@ -76,7 +78,11 @@ const tagsOf = (e: ConfigEntry) =>
           return (
             <li id={e.slug} class="flex min-w-0 flex-col gap-2 border-b border-line px-1 py-5">
               <h2 class="min-w-0 truncate font-mono text-[15px] font-bold">
-                <a href={e.url} target="_blank" rel="noopener noreferrer nofollow" class="hover:underline">{e.name}</a>
+                {hasPage ? (
+                  <a href={href(lang, `${base}/${e.id}`)} class="hover:underline">{e.name}</a>
+                ) : (
+                  <a href={e.url} target="_blank" rel="noopener noreferrer nofollow" class="hover:underline">{e.name}</a>
+                )}
               </h2>
               <p class="label">
                 <a href={href(lang, `${base}/category/${e.category}`)} class="text-ink hover:underline">{configCategoryLabel(kind, e.category)}</a>
@@ -103,7 +109,8 @@ const tagsOf = (e: ConfigEntry) =>
                 {files.length > 0 && <p class="mt-2 text-xs text-muted">{m.alsoInstalls} {files.join(', ')}</p>}
               </details>
               )}
-              <p class="text-sm">
+              <p class="flex gap-4 text-sm">
+                {hasPage && <a href={href(lang, `${base}/${e.id}`)} class="link">{m.details}</a>}
                 <a href={e.url} target="_blank" rel="noopener noreferrer nofollow" class="link">{m.source}</a>
               </p>
             </li>

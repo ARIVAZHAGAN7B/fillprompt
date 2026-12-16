@@ -90,3 +90,29 @@ test('agents and commands have an install command, a description and a source li
     assert.equal(new Set(list.map((e) => e.slug)).size, list.length);
   }
 });
+
+test('hooks and settings keep the text of their scripts, and each has a page', async () => {
+  const cfg = await read('claude-config.json');
+  const pageSrc = async (kind) => readFile(new URL(`../src/pages/${kind}/[cat]/[name].astro`, import.meta.url), 'utf8');
+  let shown = 0;
+  for (const kind of ['hooks', 'settings']) {
+    assert.match(await pageSrc(kind), new RegExp(`configEntryPaths\\('${kind}'\\)`), `${kind}: page route`);
+    for (const e of cfg[kind]) {
+      assert.ok(Array.isArray(e.files) && Array.isArray(e.scripts), `${e.slug}: files and scripts`);
+      // The id is <category>/<name>, the two path segments of its page.
+      assert.match(e.id, /^[a-z0-9-]+\/[a-z0-9._-]+$/, `${e.slug}: id`);
+      for (const s of e.scripts) {
+        assert.ok(e.files.includes(s.file), `${e.slug}: ${s.file} is one of its files`);
+        assert.ok(typeof s.text === 'string' && s.text.length > 0 && s.text.length <= 30_000, `${e.slug}: ${s.file} text`);
+        assert.doesNotMatch(s.text, /\0/, `${e.slug}: ${s.file} is text`);
+        assert.doesNotMatch(s.text, /sk-[a-z0-9-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}/, `${e.slug}: ${s.file} secret`);
+        shown++;
+      }
+      // HTML and other non-script files are listed by name only.
+      assert.ok(e.scripts.every((s) => !/\.html?$/i.test(s.file)), `${e.slug}: only scripts`);
+    }
+  }
+  assert.ok(shown >= 20, `only ${shown} scripts kept`);
+  const scanner = cfg.hooks.find((e) => e.id === 'security/secret-scanner');
+  assert.ok(scanner?.scripts.some((s) => s.file === 'secret-scanner.py'), 'secret-scanner.py is shown');
+});

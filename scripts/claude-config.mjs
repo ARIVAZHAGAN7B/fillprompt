@@ -1,7 +1,8 @@
 // Collect Claude Code hooks, settings, agents and commands into src/data/claude-config.json.
 // Source: davila7/claude-code-templates (MIT), cli-tool/components/{hooks,settings,agents,commands}.
 // Hooks and settings keep their description, the JSON they add to settings.json, the files they ship
-// beside it, the command that installs them and a link to the source file. Agents and commands are
+// beside it with the text of each script (so people can read it before they install it; never run),
+// the command that installs them and a link to the source file. Agents and commands are
 // Markdown files with front matter: each keeps its description, tools, model or argument hint, the
 // install command and the link; the prompt itself stays in the source repository.
 // Needs a GitHub token for the tree listing: GITHUB_TOKEN, else the one `gh auth token` prints.
@@ -93,9 +94,22 @@ const catLabel = (s) =>
 // Secrets in examples are placeholders already; this keeps it that way if one ever slips in.
 const SECRET = /(sk-[a-z0-9-]{16,}|ghp_[A-Za-z0-9]{20,}|xox[bap]-[A-Za-z0-9-]{10,}|AKIA[A-Z0-9]{16})/;
 
+// Companion scripts kept as text: plain script files up to 30 KB. Anything else (HTML, images, big
+// bundles) is listed by name only and read on GitHub.
+const SCRIPT_EXT = /\.(py|sh|bash|zsh|fish|js|mjs|cjs|ts|rb|pl|ps1)$/i;
+const SCRIPT_MAX = 30_000;
+async function scriptText(file, size) {
+  if (!SCRIPT_EXT.test(file) || size > SCRIPT_MAX) return;
+  const text = await get(RAW + file, false);
+  if (text.length > SCRIPT_MAX || text.includes('\0') || SECRET.test(text)) return;
+  return text.replace(/\r\n/g, '\n');
+}
+
 async function main() {
   const { tree } = await get(`https://api.github.com/repos/${REPO}/git/trees/main?recursive=1`);
-  const files = tree.filter((f) => f.type === 'blob' && f.path.startsWith(BASE)).map((f) => f.path);
+  const blobs = tree.filter((f) => f.type === 'blob' && f.path.startsWith(BASE));
+  const files = blobs.map((f) => f.path);
+  const sizeOf = new Map(blobs.map((f) => [f.path, f.size ?? 0]));
 
   const out = { source: REPO, license: 'MIT', hooks: [], settings: [] };
   for (const kind of ['hooks', 'settings']) {
@@ -122,6 +136,11 @@ async function main() {
       const extras = files
         .filter((f) => f.startsWith(dir) && f !== file && (f.slice(dir.length).startsWith(`${name}.`) || f.slice(dir.length).startsWith(`${name}/`)))
         .map((f) => f.slice(dir.length));
+      const scripts = [];
+      for (const rel of extras) {
+        const text = await scriptText(dir + rel, sizeOf.get(dir + rel));
+        if (text !== undefined) scripts.push({ file: rel, text });
+      }
       const entry = {
         slug: `${cat}--${name}`,
         name: titleCase(name),
@@ -131,6 +150,7 @@ async function main() {
         install: `npx claude-code-templates@latest --${kind === 'hooks' ? 'hook' : 'setting'} ${cat}/${name}`,
         url: BLOB + file,
         files: extras,
+        scripts,
         config: JSON.stringify(config, null, 2),
       };
       if (kind === 'hooks') {

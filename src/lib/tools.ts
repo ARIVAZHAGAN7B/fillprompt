@@ -100,6 +100,8 @@ export interface ConfigEntry {
   url: string;
   /** Hooks and settings: scripts installed beside the JSON, relative to its folder. */
   files?: string[];
+  /** Hooks and settings: the text of each plain script among `files` (up to 30 KB), shown, never run. */
+  scripts?: { file: string; text: string }[];
   /** Hooks and settings: the JSON the entry adds to settings.json, without its description. */
   config?: string;
   /** Agents and commands: the tools they may use. */
@@ -135,3 +137,15 @@ export const configCategoryPaths = (kind: ConfigKind) => (paginate: any) =>
       { params: { cat: c.slug }, pageSize: TOOL_PAGE },
     ),
   );
+
+/** Hooks and settings have a page each, at /<kind>/<category>/<name> (the id the install command takes). */
+export type PagedConfigKind = 'hooks' | 'settings';
+export const PAGED_CONFIG_KINDS: PagedConfigKind[] = ['hooks', 'settings'];
+export const configEntryPath = (kind: ConfigKind, e: ConfigEntry) =>
+  (PAGED_CONFIG_KINDS as ConfigKind[]).includes(kind) ? `/${kind}/${e.id}` : `/${kind}/category/${e.category}#${e.slug}`;
+export const configEntryPaths = (kind: PagedConfigKind) => () =>
+  claudeConfig[kind].entries.map((e) => {
+    const [cat, name] = e.id.split('/');
+    const more = claudeConfig[kind].entries.filter((x) => x.category === e.category && x.slug !== e.slug).slice(0, 8);
+    return { params: { cat, name }, props: { entry: e, more } };
+  });
