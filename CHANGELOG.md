@@ -4,6 +4,7 @@ Notable changes to [fillprompt.com](https://fillprompt.com) and this repository.
 
 ## Unreleased
 
+- **Weekly refresh:** also rebuilds the MCP server, plugin, Claude Code and template catalogs; a catalog that fails or would lose more than 20% of its entries keeps its old data, and the PR says what changed in each (#57).
 - **Search:** MCP servers, plugins, skills, hooks, settings, agents and commands show up in search too, in their own group (#58).
 - **Text prompts:** each page ends with six related prompts on the same topic that share words with it, picked with a word index at build time (#61).
 - **MCP:** a `search_tools` tool finds the MCP servers, Claude Code plugins, hooks, settings, agents, commands and agent skills the site lists, with the install command and page of each (#60).

@@ -25,6 +25,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # MCP servers, plugins, Claude Code hooks/settings/agents/commands and templates. One failing catalog
+      # keeps its old file and does not stop the rest; a list that would lose more than 20% is kept too.
+      # Runs before the prompt import, which rebuilds the MCP catalog (search_tools reads these files).
+      - name: Refresh tool and template catalogs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run catalogs -- "$RUNNER_TEMP/catalogs.md"
       - name: Fetch sources and rebuild catalogs
         env:
           # Lifts the unauthenticated GitHub API limit while listing community skills.
@@ -38,6 +45,22 @@ jobs:
         run: npm run build
       - name: Sample media still loads
         run: node scripts/sample-media.mjs --limit 6
+      - name: Write the PR body
+        if: always()
+        run: |
+          {
+            echo 'Automated weekly import of the open-source prompt collections and tool catalogs behind fillprompt.com.'
+            echo
+            echo '- Ran `npm run catalogs` (MCP servers, plugins, Claude Code hooks/settings/agents/commands, templates)'
+            echo '- Ran `npm run import:fresh` (re-download + rebuild `src/data`)'
+            echo '- Ran `npm run mcp:verify`, `npm test`, `npm run build`, and a sample media HEAD check'
+            echo '- Review the diff for unexpected drops or NSFW filter changes, then merge'
+            echo
+            cat "$RUNNER_TEMP/catalogs.md" 2>/dev/null || echo '_The catalog refresh did not run._'
+            echo
+            echo 'Triggered by schedule or workflow_dispatch.'
+          } > "$RUNNER_TEMP/pr-body.md"
+          cat "$RUNNER_TEMP/pr-body.md" >> "$GITHUB_STEP_SUMMARY"
       # Requires: repo Settings → Actions → General → allow GitHub Actions to create and approve pull requests.
       # continue-on-error so the gh fallback still runs when the Actions token cannot open PRs.
       - name: Open PR if data changed
@@ -52,15 +75,9 @@ jobs:
           commit-message: |
             Refresh open-source prompt catalogs.
 
-            Re-fetch source collections and rebuild image, video, text, and MCP data.
-          body: |
-            Automated weekly import of the open-source prompt collections behind fillprompt.com.
-
-            - Ran `npm run import:fresh` (re-download + rebuild `src/data`)
-            - Ran `npm run mcp:verify`, `npm test`, `npm run build`, and a sample media HEAD check
-            - Review the diff for unexpected drops or NSFW filter changes, then merge
-
-            Triggered by schedule or workflow_dispatch.
+            Re-fetch source collections and rebuild image, video, text, MCP server, plugin,
+            Claude Code and template data.
+          body-path: ${{ runner.temp }}/pr-body.md
           add-paths: |
             src/data/
             README.md
@@ -81,7 +98,7 @@ jobs:
           if git ls-remote --exit-code origin refs/heads/chore/import-refresh; then
             gh pr create --base main --head chore/import-refresh \
               --title "Refresh open-source prompt catalogs" \
-              --body "Automated weekly import (fallback). Review data diffs, then merge." \
+              --body-file "$RUNNER_TEMP/pr-body.md" \
               || gh pr list --head chore/import-refresh --json url --jq '.[0].url'
           else
             echo "No import branch to open a PR from."

@@ -25,6 +25,7 @@
     "templates": "node scripts/templates.mjs",
     "tools": "node scripts/tools.mjs",
     "claude-config": "node scripts/claude-config.mjs",
+    "catalogs": "node scripts/refresh-catalogs.mjs",
     "mcp:catalog": "node scripts/mcp-catalog.mjs",
     "mcp:verify": "node scripts/mcp-catalog-verify.mjs",
     "mcp:smoke": "node scripts/mcp-smoke.mjs",
