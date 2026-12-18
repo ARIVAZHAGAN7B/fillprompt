@@ -5,12 +5,14 @@ import { readFile, writeFile, mkdir, readdir, access } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseHeldSourceIds, retainHeldRows } from './license-holds.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'sources');
 const OUT = path.join(ROOT, 'src', 'data');
 const RAW = 'https://raw.githubusercontent.com';
 const FETCH = process.argv.includes('--fetch');
+const HOLD_SOURCES = parseHeldSourceIds(process.env.FILLPROMPT_LICENSE_HOLD_SOURCES);
 
 // Categories taken from YouMind's ai-image-prompts-skill data, and the site category each maps to.
 // The collection's larger categories (product marketing, avatars, social posts) are left for later.
@@ -2479,6 +2481,23 @@ videos = finalize(videos, (x) => `${slugify(x.title) || 'video'}-${x.id.slice(-6
 
 const skills = await importSkills();
 const community = await importCommunity();
+
+if (HOLD_SOURCES.size) {
+  for (const [file, rows] of [
+    ['image-prompts.json', images],
+    ['text-prompts.json', texts],
+    ['video-prompts.json', videos],
+  ]) {
+    const lastGoodRows = JSON.parse(await readFile(path.join(OUT, file), 'utf8'));
+    if (!Array.isArray(lastGoodRows)) throw new Error(`Cannot preserve held sources: ${file} is not a JSON array`);
+    const preserved = lastGoodRows.filter((row) => HOLD_SOURCES.has(row.source));
+    const merged = retainHeldRows(rows, lastGoodRows, HOLD_SOURCES);
+    console.log(`License hold ${file}: preserved ${preserved.length} last-good row(s) from ${HOLD_SOURCES.size} held source(s).`);
+    if (file === 'image-prompts.json') images = merged;
+    else if (file === 'text-prompts.json') texts = merged;
+    else videos = merged;
+  }
+}
 
 await writeFile(path.join(OUT, 'image-prompts.json'), JSON.stringify(images));
 await writeFile(path.join(OUT, 'text-prompts.json'), JSON.stringify(texts));
