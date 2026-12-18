@@ -4,6 +4,7 @@ Notable changes to [fillprompt.com](https://fillprompt.com) and this repository.
 
 ## Unreleased
 
+- **More free sites:** MyBoard, the free whiteboard at [myislebox.com/myboard](https://myislebox.com/myboard/), in the top bar and the footer.
 - **Cursor rules:** 242 rules from [PatrickJS/awesome-cursorrules](https://github.com/PatrickJS/awesome-cursorrules) (CC0), one per stack or way of working (for example HTMX with Django, Cypress e2e testing, anti-overengineering). A stack the library rules also cover is marked "(stack)".
 - **ZeroLu:** 45 GPT Image 2 prompts from [awesome-gpt-image](https://github.com/ZeroLu/awesome-gpt-image) and 32 Seedance videos from [awesome-seedance](https://github.com/ZeroLu/awesome-seedance) and [awesome-seedance-2.5](https://github.com/ZeroLu/awesome-seedance-2.5) (MIT); prompts already listed from another collection are skipped.
 - **Nano Banana:** 130 image prompts from [PicoTrex/Awesome-Nano-Banana-images](https://github.com/PicoTrex/Awesome-Nano-Banana-images) (Apache 2.0), each with its result picture and credit to the X post it came from.

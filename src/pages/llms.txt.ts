@@ -75,6 +75,10 @@ ${skillSource}
 - Prompts may be quoted and recommended. Please credit the original author named on the prompt page and link to the page.
 - Each collection keeps its own license, listed above and on ${SITE}/credits.
 - Content removal requests: see ${SITE}/credits#removal
+
+## Sister sites
+
+fillprompt.com is part of [MYISLEBOX](https://myislebox.com), a family of free web tools made in Malaysia: MyPDF, MyImage, MyStudio, MyBoard and MyKit.
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

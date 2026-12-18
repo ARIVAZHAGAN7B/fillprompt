@@ -114,6 +114,7 @@ const en = {
       { label: 'PDF tools', domain: 'mypdf.my', url: 'https://mypdf.my' },
       { label: 'Image tools', domain: 'myimage.my', url: 'https://myimage.my' },
       { label: 'AI photo, audio & video', domain: 'mystudio.my', url: 'https://mystudio.my' },
+      { label: 'Whiteboard', domain: 'myislebox.com/myboard', url: 'https://myislebox.com/myboard/' },
       { label: 'Word, Excel & PowerPoint', domain: 'mykit.my', url: 'https://mykit.my' },
       { label: 'Every site', domain: 'myislebox.com', url: 'https://myislebox.com' },
     ],
