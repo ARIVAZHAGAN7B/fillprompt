@@ -24,9 +24,9 @@ Pick one, fill in the blanks, paste it into ChatGPT, Gemini, Claude or your vide
 
 | | Count | Written for |
 |---|---:|---|
-| Image prompts | 6,494 | Nano Banana, Nano Banana Pro, GPT Image, GPT Image 1.5, GPT Image 2, GPT Image 2.5, Seedream 4.5, Seedream 5.0 Pro and any image model |
-| Video prompts | 1,945 | Seedance, Seedance 2.0 and 2.5, Wan 3.0, HappyHorse, Gemini Omni, MiniMax Hailuo 3, Grok Imagine |
-| Text prompts | 10,326 | ChatGPT, Claude, Gemini, any model (roles, system prompts, agents), sorted into 11 topics such as coding, marketing, writing and career |
+| Image prompts | 6,521 | Nano Banana, Nano Banana Pro, GPT Image, GPT Image 1.5, GPT Image 2, GPT Image 2.5, Seedream 4.5, Seedream 5.0 Pro and any image model |
+| Video prompts | 2,095 | Seedance, Seedance 2.0 and 2.5, Wan 3.0, HappyHorse, Gemini Omni, MiniMax Hailuo 3, Grok Imagine |
+| Text prompts | 10,334 | ChatGPT, Claude, Gemini, any model (roles, system prompts, agents), sorted into 11 topics such as coding, marketing, writing and career |
 | Website templates | 1,271 | Hugo, Jekyll, Astro, Next.js, Gatsby, HTML and more (links to their own repositories) |
 | MCP servers | 1,050 | Claude, Cursor, ChatGPT and other MCP clients, in 49 categories (links to their own repositories) |
 | Claude Code plugins | 606 | Claude Code, from the official marketplace, NVIDIA, Trail of Bits and four more open-source marketplaces, with install commands |
