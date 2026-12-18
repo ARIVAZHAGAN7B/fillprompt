@@ -21,4 +21,5 @@ fillprompt.com is a free library of over 18,900 AI prompts collected from open-s
 - Prompts written as JSON stay valid JSON after filling.
 - If nothing fits well, say so and adapt the closest result rather than forcing a poor match.
 - Prompts come from collections under CC BY 4.0, MIT, CC0 and similar licenses: keep the credit line when the prompt is shared or published.
+- For an MCP server, Claude Code plugin, hook, setting, subagent, slash command or agent skill (rather than a prompt), call `search_tools` with what it should do, e.g. `{ "query": "force push", "kind": "hook" }`. Give its install command and page link; for hooks and settings, point the user to the page, which shows the scripts it installs, before they install it.
 - Everyday synonyms work in search (e.g. "thumb" finds YouTube thumbnails). Prefer `source` when the user asks for a specific collection.

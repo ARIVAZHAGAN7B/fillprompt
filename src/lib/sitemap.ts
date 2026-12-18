@@ -15,7 +15,7 @@ import {
 } from './data';
 import { packs } from './packs';
 import { companies } from './companies';
-import { mcpServers, mcpCategories, plugins, pluginCategories, claudeConfig, TOOL_PAGE } from './tools';
+import { mcpServers, mcpCategories, plugins, pluginCategories, claudeConfig, PAGED_CONFIG_KINDS, TOOL_PAGE } from './tools';
 import { templates, frameworks, uses, frameworkCounts, useCounts, TEMPLATE_PAGE } from './templates';
 import { IMAGE_PAGE, TEXT_PAGE, VIDEO_PAGE, SOURCE_PAGE } from './paths';
 import { url } from './seo';
@@ -66,6 +66,7 @@ export const SITEMAPS: Record<string, () => Entry[]> = {
         ...paged(`/${k}`, claudeConfig[k].entries.length, TOOL_PAGE),
         ...claudeConfig[k].categories.flatMap((c) => paged(`/${k}/category/${c.slug}`, c.count, TOOL_PAGE)),
       ]),
+      ...PAGED_CONFIG_KINDS.flatMap((k) => claudeConfig[k].entries.map((e) => `/${k}/${e.id}`)),
     ].map((p) => [p, '']),
   'image-prompts': () => images.map((p) => [`/prompt/${p.slug}`, day(p.date)]),
   'video-prompts': () => videos.map((v) => [`/video/${v.slug}`, day(v.date)]),

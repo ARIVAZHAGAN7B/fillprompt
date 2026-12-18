@@ -77,7 +77,7 @@ const crumbs: [string, string][] = cat ? [[m.title, '/mcp-servers'], [label, `/m
     <ul class="mt-8 grid border-t border-ink md:grid-cols-2 md:gap-x-10">
       {
         page.data.map((s) => (
-          <li class="flex flex-col gap-2 border-b border-line px-1 py-5">
+          <li id={s.slug} class="flex scroll-mt-24 flex-col gap-2 border-b border-line px-1 py-5">
             <div class="flex items-baseline justify-between gap-3">
               <h2 class="min-w-0 text-[17px] font-semibold leading-snug">
                 <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" class="hover:underline">

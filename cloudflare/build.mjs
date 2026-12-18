@@ -54,7 +54,8 @@ const out = path.join(dist, '_mcp');
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await writeFile(path.join(out, 'meta.json'), JSON.stringify(await readGz('meta.json.gz')));
-let files = 1;
+await writeFile(path.join(out, 'tools.json'), JSON.stringify(await readGz('tools.json.gz')));
+let files = 2;
 for (const kind of KINDS) {
   await writeFile(path.join(out, `search-${kind}.json`), JSON.stringify(await readGz(`search-${kind}.json.gz`)));
   const full = await readGz(`full-${kind}.json.gz`);

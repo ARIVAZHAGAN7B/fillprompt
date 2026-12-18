@@ -41,7 +41,7 @@ Last updated: ${BUILD_DATE}
 - [Curated packs](${SITE}/packs): themed collections cut from the library
 - [Prompt collections](${SITE}/sources): browse by open-source source
 - [Agent skills](${SITE}/skills): official and community skills for AI agents
-- [MCP server](${SITE}/mcp): remote MCP server at ${SITE}/api/mcp that lets AI assistants search and fetch these prompts (tools: search_prompts, get_prompt, list_filters, random_prompt)
+- [MCP server](${SITE}/mcp): remote MCP server at ${SITE}/api/mcp that lets AI assistants search and fetch these prompts (tools: search_prompts, get_prompt, list_filters, random_prompt, and search_tools for the MCP servers, plugins, hooks, settings, agents, commands and skills it lists)
 - [Search](${SITE}/search): search every prompt by keyword
 - [Sources, licenses and credits](${SITE}/credits): where the content comes from
 

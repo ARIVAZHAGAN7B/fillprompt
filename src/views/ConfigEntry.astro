@@ -1,0 +1,117 @@
+---
+// One Claude Code hook or setting from claude-code-templates: what it does, the command that installs it,
+// the JSON it adds to settings.json and the text of every script it ships, shown as plain text (never run),
+// so people can read it before they install it.
+import Base from '../layouts/Base.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import { configCategoryLabel, CONFIG_SOURCE, CONFIG_TREE, type ConfigEntry, type PagedConfigKind } from '../lib/tools';
+import { clip } from '../lib/seo';
+import { ui, href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  kind: PagedConfigKind;
+  entry: ConfigEntry;
+  more: ConfigEntry[];
+}
+const { lang, kind, entry: e, more } = Astro.props;
+const t = ui[lang];
+const m = t.configDir;
+const k = m[kind];
+const base = `/${kind}`;
+const catLabel = configCategoryLabel(kind, e.category);
+const scripts = e.scripts ?? [];
+const shown = new Set(scripts.map((s) => s.file));
+const unshown = (e.files ?? []).filter((f) => !shown.has(f));
+const tags = kind === 'hooks' ? [...(e.events ?? []), ...(e.matchers ?? []).map((x) => `${m.matcher} ${x}`)] : (e.keys ?? []);
+---
+
+<Base
+  lang={lang}
+  title={k.entryMetaTitle(e.name)}
+  description={clip(k.entryMetaDesc(e.name, e.desc), 158)}
+  crumbs={[[k.title, base], [catLabel, `${base}/category/${e.category}`], [e.name, `${base}/${e.id}`]]}
+>
+  <div class="wrap max-w-4xl pt-10">
+    <p class="label">
+      <a href={href(lang, base)} class="hover:text-ink">{k.title}</a> /{' '}
+      <a href={href(lang, `${base}/category/${e.category}`)} class="hover:text-ink">{catLabel}</a>
+    </p>
+    <h1 class="display mt-3 text-3xl sm:text-5xl">{e.name}</h1>
+    {
+      tags.length > 0 && (
+        <dl class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-ink py-3 font-mono text-xs">
+          <dt class="text-muted">{kind === 'hooks' ? m.events : m.keys}</dt>
+          {tags.map((x) => (
+            <dd><code class="border border-line px-1.5 py-0.5">{x}</code></dd>
+          ))}
+        </dl>
+      )
+    }
+    <p class="mt-6 max-w-3xl text-lg leading-relaxed text-muted">{e.desc}</p>
+
+    <section class="mt-8">
+      <p class="label">{m.install}</p>
+      <div class="mt-2"><CopyCommand lang={lang} command={e.install} /></div>
+      <p class="mt-2 max-w-3xl text-sm text-muted">{k.how}</p>
+    </section>
+
+    {
+      e.config && (
+        <section class="mt-10">
+          <h2 class="text-xl font-bold">{m.json}</h2>
+          <pre class="mt-3 max-h-[32rem] overflow-auto border border-line bg-surface p-4 font-mono text-xs leading-relaxed"><code>{e.config}</code></pre>
+        </section>
+      )
+    }
+
+    <section class="mt-10">
+      {
+        scripts.length > 0 ? (
+          <>
+            <h2 class="text-xl font-bold">{m.scripts(scripts.length)}</h2>
+            <p class="mt-1 text-sm text-muted">{m.scriptsLead}</p>
+            {scripts.map((s) => (
+              <figure class="mt-4">
+                <figcaption class="border border-b-0 border-line bg-surface px-3 py-1.5 font-mono text-xs font-bold">{s.file}</figcaption>
+                <pre class="max-h-[40rem] overflow-auto border border-line p-4 font-mono text-xs leading-relaxed"><code>{s.text}</code></pre>
+              </figure>
+            ))}
+          </>
+        ) : (
+          unshown.length === 0 && <p class="text-sm text-muted">{m.noScripts}</p>
+        )
+      }
+      {
+        unshown.length > 0 && (
+          <p class="mt-4 text-sm text-muted">
+            {m.notShown} <span class="font-mono text-xs text-ink">{unshown.join(', ')}</span>
+          </p>
+        )
+      }
+    </section>
+
+    <p class="mt-8 border-t border-ink pt-4 text-sm text-muted">
+      <a href={e.url} target="_blank" rel="noopener noreferrer nofollow" class="link font-semibold">{m.source}</a> · {m.note}{' '}
+      <a href={CONFIG_TREE} target="_blank" rel="noopener noreferrer" class="link">{CONFIG_SOURCE}</a> (MIT). {k.review}
+    </p>
+
+    {
+      more.length > 0 && (
+        <section class="pt-14">
+          <div class="sec">
+            <span class="label">{t.more}</span>
+            <h2>{m.moreIn(catLabel)}</h2>
+          </div>
+          <div class="mt-2 grid sm:grid-cols-2 sm:gap-x-10">
+            {more.map((x) => (
+              <a href={href(lang, `${base}/${x.id}`)} class="row px-1 !py-3 font-semibold">
+                {x.name}
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>

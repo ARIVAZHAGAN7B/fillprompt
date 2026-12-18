@@ -130,8 +130,12 @@ const topic = textTopics.find((tp) => tp.slug === textTopicOf(x));
       <div class="mt-2 grid sm:grid-cols-2 sm:gap-x-10">
         {
           more.map((m) => (
-            <a href={href(lang, `/text-prompt/${m.slug}`)} class="row px-1 !py-3 font-semibold">
-              {m.title}
+            <a href={href(lang, `/text-prompt/${m.slug}`)} class="row block px-1">
+              <span class="block font-semibold leading-snug">{m.title}</span>
+              <span class="mt-1 line-clamp-2 block text-sm text-muted">{m.desc || excerpt(m.prompt, 150)}</span>
+              <span class="label mt-1.5 block">
+                <span class="inline-flex items-center gap-1 text-ink"><ModelLogo model={m.model} size={12} />{m.model}</span> / {tt.types[m.type] ?? m.type}
+              </span>
             </a>
           ))
         }

@@ -6,6 +6,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { topicOf } from '../src/lib/text-topics.mjs';
+import { toolRows } from '../src/lib/tool-index.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -132,6 +133,26 @@ function buildKind(kind, rows, map) {
   return { kind, search, full, xl, items };
 }
 
+const SITE = 'https://fillprompt.com';
+
+/** MCP servers, plugins, hooks, settings, agents, commands and skills for search_tools: one small file. */
+export function buildTools(data) {
+  return toolRows(data).map((x) => ({
+    kind: x.kind,
+    name: x.name,
+    ...(x.by ? { by: x.by } : {}),
+    category: x.category,
+    categoryLabel: x.categoryLabel,
+    desc: clip(x.desc, 300),
+    ...(x.install ? { install: x.install } : {}),
+    page: SITE + x.path,
+    source: x.url,
+    ...(x.stars ? { stars: x.stars } : {}),
+    // The id (`security/force-push-blocker`) and slug are searched as well, so an exact name finds its entry.
+    idx: idx(`${x.name} ${x.slug.replace(/--/g, ' ')}`, [x.category, x.categoryLabel, x.by || ''], x.desc, ''),
+  }));
+}
+
 export async function buildMcpCatalog() {
   const [images, videos, texts, meta] = await Promise.all([
     readJson('image-prompts.json'),
@@ -188,6 +209,14 @@ export async function buildMcpCatalog() {
 
   await mkdir(OUT, { recursive: true });
   const written = [];
+  const [mcpServers, plugins, claudeConfig, communitySkills] = await Promise.all([
+    readJson('mcp-servers.json'),
+    readJson('plugins.json'),
+    readJson('claude-config.json'),
+    readJson('community-skills.json'),
+  ]);
+  const tools = buildTools({ mcpServers, plugins, claudeConfig, communitySkills });
+  written.push(await writeGz('tools.json.gz', tools));
   written.push(
     await writeGz('meta.json.gz', {
       sources: meta.sources,
@@ -205,7 +234,7 @@ export async function buildMcpCatalog() {
     const b = built.find((x) => x.kind === kind);
     return `${kind}=${b.items.length}`;
   }).join(' ');
-  console.log(`mcp catalog: ${totals}`);
+  console.log(`mcp catalog: ${totals} tools=${tools.length}`);
   for (const w of written) console.log(`  ${w.name}: ${w.rawMB} MB → ${w.gzMB} MB gz`);
   return written;
 }

@@ -34,7 +34,7 @@ let id = 1;
 await rpc('initialize', { protocolVersion: VERSION, capabilities: {}, clientInfo: { name: 'smoke', version: '1' } }, id++);
 const { tools } = await rpc('tools/list', {}, id++);
 const names = tools.map((t) => t.name).sort();
-const expected = ['get_prompt', 'list_filters', 'random_prompt', 'search_prompts'];
+const expected = ['get_prompt', 'list_filters', 'random_prompt', 'search_prompts', 'search_tools'];
 if (JSON.stringify(names) !== JSON.stringify(expected)) {
   throw new Error(`unexpected tools: ${names.join(', ')}`);
 }

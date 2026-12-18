@@ -59,3 +59,39 @@ test('Search and QuickFilter wire source: parsing and display names', () => {
   assert.match(sourcePage, /searchCollection/);
   assert.match(sourcePage, /source:\$\{source\.key\}|source:\$\{encodeURIComponent/);
 });
+
+test('the tool search index stays under 300 KB, rebuilds every page path and finds tools', async () => {
+  const { toolRows, toolSearchIndex, toolSearchPath } = await import('../src/lib/tool-index.mjs');
+  const rows = toolRows({
+    mcpServers: read('src/data/mcp-servers.json'),
+    plugins: read('src/data/plugins.json'),
+    claudeConfig: read('src/data/claude-config.json'),
+    communitySkills: read('src/data/community-skills.json'),
+  });
+  const ix = toolSearchIndex(rows);
+  assert.ok(JSON.stringify(ix).length < 300_000, `x.json is ${JSON.stringify(ix).length} bytes`);
+  assert.equal(ix.rows.length, rows.length);
+  rows.forEach((x, i) => assert.equal(toolSearchPath(ix.rows[i], ix.cats), x.path, `${x.kind} ${x.slug}`));
+  // The function is inlined into the search page, so it must not use names from outside itself.
+  const inlined = new Function(`return (${toolSearchPath.toString()})`)();
+  assert.equal(inlined(ix.rows[0], ix.cats), rows[0].path);
+
+  // What the search page matches on: name, author, kind, category and the short description.
+  const hay = (r) => [r[0], r[4] || '', ix.cats[r[2]][1], ix.cats[r[2]][2], r[3]].join(' ').toLowerCase();
+  for (const q of ['supabase', 'statusline', 'playwright']) {
+    const hits = ix.rows.filter((r) => hay(r).includes(q));
+    assert.ok(hits.length > 0, `no tool for "${q}"`);
+  }
+  // Pages that exist: hook and setting pages, list pages with anchors, /skills.
+  const kinds = new Set(rows.map((x) => x.path.split(/[/#]/)[1]));
+  assert.deepEqual([...kinds].sort(), ['agents', 'commands', 'hooks', 'mcp-servers', 'plugins', 'settings', 'skills']);
+});
+
+test('the search page loads the tool index and shows it in its own group', () => {
+  const search = readFileSync('src/views/Search.astro', 'utf8');
+  assert.match(search, /\['i', 'v', 't', 'x'\]/);
+  assert.match(search, /id="sec-x"/);
+  assert.match(search, /fpToolPath/);
+  const route = readFileSync('src/pages/search/[kind].json.ts', 'utf8');
+  assert.match(route, /x: \(\) => toolSearchIndex/);
+});

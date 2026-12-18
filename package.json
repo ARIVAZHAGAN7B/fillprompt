@@ -27,12 +27,14 @@
     "templates": "node scripts/templates.mjs",
     "tools": "node scripts/tools.mjs",
     "claude-config": "node scripts/claude-config.mjs",
+    "catalogs": "node scripts/refresh-catalogs.mjs",
     "mcp:catalog": "node scripts/mcp-catalog.mjs",
     "mcp:verify": "node scripts/mcp-catalog-verify.mjs",
     "mcp:smoke": "node scripts/mcp-smoke.mjs",
     "media:check": "node scripts/sample-media.mjs",
     "brand": "node scripts/og.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:e2e": "playwright test",
     "stats:mcp": "node scripts/mcp-stats.mjs",
     "cf:build": "astro build && node cloudflare/build.mjs",
     "cf:preview": "wrangler dev",
@@ -50,6 +52,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "sharp": "^0.35.6",
     "spdx-expression-parse": "^3.0.1",
     "wrangler": "^4.171.0"

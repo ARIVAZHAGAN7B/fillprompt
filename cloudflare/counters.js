@@ -6,8 +6,9 @@
 
 const TOTAL = '*'; // the row that holds the sum of all the others
 const KEY = /^[ivt]:[a-z0-9][a-z0-9-]{0,199}$/;
-const TOOLS = new Set(['search_prompts', 'get_prompt', 'list_filters', 'random_prompt']);
-const KINDS = new Set(['', 'image', 'video', 'text']);
+const TOOLS = new Set(['search_prompts', 'get_prompt', 'list_filters', 'random_prompt', 'search_tools']);
+// Prompt types, and the tool kinds search_tools takes.
+const KINDS = new Set(['', 'image', 'video', 'text', 'mcp', 'plugin', 'hook', 'setting', 'agent', 'command', 'skill']);
 
 const json = (body, status = 200, cache = 'no-store') =>
   new Response(JSON.stringify(body), {
