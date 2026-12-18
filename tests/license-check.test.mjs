@@ -43,6 +43,11 @@ test('manifest covers the imported prompt sources and excludes non-prompt skills
   }
 });
 
+test('PatrickJS manifest scope matches top-level .mdc import files', () => {
+  const patrickjs = manifest.sources.find((source) => source.id === 'patrickjs');
+  assert.deepEqual(patrickjs.scope, ['rules/*.mdc']);
+});
+
 test('SPDX expressions compare semantically and reject unknown identifiers', () => {
   assert.equal(
     normalizeSpdxExpression('MIT OR Apache-2.0'),

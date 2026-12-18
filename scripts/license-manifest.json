@@ -59,7 +59,7 @@
     { "id": "contentdesign", "repository": "adedayoagarau/content-design-prompt-library", "expected": "MIT", "scope": ["content-design/_*/*.md", "content-architect/_*/*.md", "agentic-context-design/prompts/*.md"], "detection": "github-licensee" },
     { "id": "aicmo", "repository": "AICMO/AiCMO-Marketing-Prompt-Collection", "expected": "Apache-2.0", "scope": ["[0-9][0-9]_*/**/*.md"], "detection": "github-licensee" },
     { "id": "copilot", "repository": "github/awesome-copilot", "expected": "MIT", "scope": ["instructions/**/*.md", "agents/**/*.md"], "detection": "github-licensee" },
-    { "id": "patrickjs", "repository": "PatrickJS/awesome-cursorrules", "expected": "CC0-1.0", "scope": ["rules/**/*.md"], "detection": "github-licensee" },
+    { "id": "patrickjs", "repository": "PatrickJS/awesome-cursorrules", "expected": "CC0-1.0", "scope": ["rules/*.mdc"], "detection": "github-licensee" },
     { "id": "cursorrules", "repository": "sanjeed5/awesome-cursor-rules-mdc", "expected": "CC0-1.0", "scope": ["rules-mdc/**/*.md"], "detection": "github-licensee" }
   ]
 }
